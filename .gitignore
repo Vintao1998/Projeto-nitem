@@ -1,0 +1,24 @@
+# Godot 4+
+.godot/
+*.translation
+
+# Exportações
+export_presets.cfg
+export_credentials.cfg
+*.apk
+*.aab
+*.exe
+*.pck
+*.zip
+
+# Android
+android/build/
+*.keystore
+*.jks
+
+# Editor / SO
+.mono/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
