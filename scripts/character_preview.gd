@@ -1,5 +1,7 @@
 extends SubViewportContainer
 
+const CharacterAnimator = preload("res://scripts/character_animator.gd")
+
 var player: CharacterBody3D
 
 
@@ -33,6 +35,9 @@ func _ready() -> void:
 	viewport.add_child(model)
 	model.add_child(player.get_node("Body").duplicate())
 	model.add_child(player.get_node("Model").duplicate())
+	var ninja_model := player.get_node("NinjaModel").duplicate() as Node3D
+	model.add_child(ninja_model)
+	CharacterAnimator.pose_idle(ninja_model)
 	model.add_child(player.get_node("Sword").duplicate())
 
 	var pedestal := MeshInstance3D.new()

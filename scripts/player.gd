@@ -5,6 +5,7 @@ signal state_changed
 signal notice(text: String)
 
 const GameData = preload("res://scripts/game_data.gd")
+const CharacterAnimator = preload("res://scripts/character_animator.gd")
 const MAX_SPEED_BONUS := 250.0
 const BASE_ATTACK_COOLDOWN := 0.45
 const STORAGE_SLOT_LIMIT := 45
@@ -93,6 +94,7 @@ var respawn_position := Vector3.ZERO
 @onready var camera: Camera3D = $CameraRig/Camera3D
 @onready var sword: Node3D = $Sword
 var skill_effect: MeshInstance3D
+var ninja_animator := CharacterAnimator.new()
 
 
 func _enter_tree() -> void:
@@ -101,6 +103,7 @@ func _enter_tree() -> void:
 
 func _ready() -> void:
 	_load_play_time()
+	ninja_animator.setup($NinjaModel)
 	_update_body_visual()
 	_update_maximum_resources()
 	health = maximum_health
@@ -341,9 +344,13 @@ func use_potion() -> String:
 
 
 func _update_body_visual() -> void:
-	var has_model := current_class == "Guerreiro"
-	$Model.visible = has_model
-	$Body.visible = not has_model
+	var is_warrior := current_class == "Guerreiro"
+	var is_ninja := current_class == "Ninja"
+	$Model.visible = is_warrior
+	$NinjaModel.visible = is_ninja
+	$Body.visible = not (is_warrior or is_ninja)
+	sword.visible = not is_ninja
+	ninja_animator.reset()
 
 
 func _update_weapon_visual() -> void:
@@ -453,6 +460,8 @@ func _physics_process(delta: float) -> void:
 		rotation.y = rotate_toward(rotation.y, target_angle, 10.0 * delta)
 
 	move_and_slide()
+	if current_class == "Ninja":
+		ninja_animator.update(delta, Vector2(velocity.x, velocity.z).length())
 
 	camera_rig.global_position = camera_rig.global_position.lerp(global_position, 10.0 * delta)
 
@@ -639,6 +648,9 @@ func perform_attack() -> void:
 	var tween := create_tween()
 	tween.tween_property(sword, "rotation:y", deg_to_rad(100.0), 0.12 / attack_speed_multiplier)
 	tween.tween_property(sword, "rotation:y", 0.0, 0.22 / attack_speed_multiplier)
+
+	if current_class == "Ninja":
+		ninja_animator.play_attack(weapon_style_index == 1, attack_speed_multiplier)
 
 	var attack_range := 3.2
 	var attack_values := get_attack_range()
