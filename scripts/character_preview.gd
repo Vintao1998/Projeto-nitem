@@ -37,7 +37,10 @@ func _ready() -> void:
 	model.add_child(player.get_node("Model").duplicate())
 	var ninja_model := player.get_node("NinjaModel").duplicate() as Node3D
 	model.add_child(ninja_model)
-	CharacterAnimator.pose_idle(ninja_model)
+	CharacterAnimator.pose_idle(ninja_model, CharacterAnimator.NINJA)
+	var bruxo_model := player.get_node("BruxoModel").duplicate() as Node3D
+	model.add_child(bruxo_model)
+	CharacterAnimator.pose_idle(bruxo_model, CharacterAnimator.BRUXO)
 	model.add_child(player.get_node("Sword").duplicate())
 
 	var pedestal := MeshInstance3D.new()

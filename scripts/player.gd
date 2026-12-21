@@ -94,7 +94,7 @@ var respawn_position := Vector3.ZERO
 @onready var camera: Camera3D = $CameraRig/Camera3D
 @onready var sword: Node3D = $Sword
 var skill_effect: MeshInstance3D
-var ninja_animator := CharacterAnimator.new()
+var animator := CharacterAnimator.new()
 
 
 func _enter_tree() -> void:
@@ -103,7 +103,6 @@ func _enter_tree() -> void:
 
 func _ready() -> void:
 	_load_play_time()
-	ninja_animator.setup($NinjaModel)
 	_update_body_visual()
 	_update_maximum_resources()
 	health = maximum_health
@@ -346,11 +345,19 @@ func use_potion() -> String:
 func _update_body_visual() -> void:
 	var is_warrior := current_class == "Guerreiro"
 	var is_ninja := current_class == "Ninja"
+	var is_warlock := current_class == "Bruxo"
 	$Model.visible = is_warrior
 	$NinjaModel.visible = is_ninja
-	$Body.visible = not (is_warrior or is_ninja)
-	sword.visible = not is_ninja
-	ninja_animator.reset()
+	$BruxoModel.visible = is_warlock
+	$Body.visible = not (is_warrior or is_ninja or is_warlock)
+	sword.visible = not (is_ninja or is_warlock)
+	animator.reset()
+	if is_ninja:
+		animator.setup($NinjaModel, CharacterAnimator.NINJA)
+	elif is_warlock:
+		animator.setup($BruxoModel, CharacterAnimator.BRUXO)
+	else:
+		animator.animation_player = null
 
 
 func _update_weapon_visual() -> void:
@@ -460,8 +467,8 @@ func _physics_process(delta: float) -> void:
 		rotation.y = rotate_toward(rotation.y, target_angle, 10.0 * delta)
 
 	move_and_slide()
-	if current_class == "Ninja":
-		ninja_animator.update(delta, Vector2(velocity.x, velocity.z).length())
+	if animator.is_ready():
+		animator.update(delta, Vector2(velocity.x, velocity.z).length())
 
 	camera_rig.global_position = camera_rig.global_position.lerp(global_position, 10.0 * delta)
 
@@ -649,8 +656,8 @@ func perform_attack() -> void:
 	tween.tween_property(sword, "rotation:y", deg_to_rad(100.0), 0.12 / attack_speed_multiplier)
 	tween.tween_property(sword, "rotation:y", 0.0, 0.22 / attack_speed_multiplier)
 
-	if current_class == "Ninja":
-		ninja_animator.play_attack(weapon_style_index == 1, attack_speed_multiplier)
+	if animator.is_ready():
+		animator.play_attack(weapon_style_index == 1, attack_speed_multiplier)
 
 	var attack_range := 3.2
 	var attack_values := get_attack_range()

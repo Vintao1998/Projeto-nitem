@@ -1,8 +1,9 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://scripts/player.gd" id="1"]
 [ext_resource type="PackedScene" path="res://assets/models/guerreiro/guerreiro.glb" id="2"]
 [ext_resource type="PackedScene" path="res://assets/models/ninja/ninja.glb" id="3"]
+[ext_resource type="PackedScene" path="res://assets/models/bruxo/bruxo.glb" id="4"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_player"]
 radius = 0.45
@@ -35,6 +36,9 @@ mesh = SubResource("CapsuleMesh_player")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, 0)
 
 [node name="NinjaModel" parent="." instance=ExtResource("3")]
+visible = false
+
+[node name="BruxoModel" parent="." instance=ExtResource("4")]
 visible = false
 
 [node name="Collision" type="CollisionShape3D" parent="."]
