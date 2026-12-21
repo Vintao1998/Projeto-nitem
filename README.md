@@ -48,6 +48,6 @@ editor Godot 4.8 e execute a cena principal.
 
 O nome é provisório; honra e clã aguardam implementação. O tempo de jogo ativo é salvo localmente no dispositivo a cada 30 segundos, ao pausar e ao sair. **Somente o tempo de jogo é persistido:** personagem, nível, itens e demais progressos ainda não são salvos entre sessões.
 
-Os personagens e mobs ainda usam formas 3D provisórias; habilidades têm efeitos
+O Guerreiro usa o modelo 3D estático `assets/models/guerreiro/guerreiro.glb` (sem esqueleto/animações; a espada continua provisória). As demais classes e os mobs ainda usam formas 3D provisórias; habilidades têm efeitos
 de protótipo. Multiplayer, arte final, animações exclusivas e regras completas
 de estados/CC são etapas posteriores.

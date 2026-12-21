@@ -101,6 +101,7 @@ func _enter_tree() -> void:
 
 func _ready() -> void:
 	_load_play_time()
+	_update_body_visual()
 	_update_maximum_resources()
 	health = maximum_health
 	mana = maximum_mana
@@ -337,6 +338,12 @@ func use_potion() -> String:
 	health_changed.emit(health, maximum_health)
 	state_changed.emit()
 	return "Poção usada: +50 HP e +35 MP."
+
+
+func _update_body_visual() -> void:
+	var has_model := current_class == "Guerreiro"
+	$Model.visible = has_model
+	$Body.visible = not has_model
 
 
 func _update_weapon_visual() -> void:
@@ -742,6 +749,7 @@ func set_class(class_name_key: String) -> void:
 		"Mago":
 			material.albedo_color = Color(0.68, 0.55, 0.84)
 	$Body.material_override = material
+	_update_body_visual()
 	_update_weapon_visual()
 	notice.emit("Classe alterada: %s." % current_class)
 	state_changed.emit()

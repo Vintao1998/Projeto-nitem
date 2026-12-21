@@ -32,6 +32,7 @@ func _ready() -> void:
 	model.name = "PreviewModel"
 	viewport.add_child(model)
 	model.add_child(player.get_node("Body").duplicate())
+	model.add_child(player.get_node("Model").duplicate())
 	model.add_child(player.get_node("Sword").duplicate())
 
 	var pedestal := MeshInstance3D.new()
