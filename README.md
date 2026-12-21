@@ -48,6 +48,10 @@ editor Godot 4.8 e execute a cena principal.
 
 O nome é provisório; honra e clã aguardam implementação. O tempo de jogo ativo é salvo localmente no dispositivo a cada 30 segundos, ao pausar e ao sair. **Somente o tempo de jogo é persistido:** personagem, nível, itens e demais progressos ainda não são salvos entre sessões.
 
-O Guerreiro usa o modelo 3D estático `assets/models/guerreiro/guerreiro.glb` (sem esqueleto/animações; a espada continua provisória). O Ninja usa `assets/models/ninja/ninja.glb`, com esqueleto e animações (andar, correr, golpe corpo a corpo e tiro de arco; controladas por `scripts/character_animator.gd`). O Bruxo usa `assets/models/bruxo/bruxo.glb`, com animações de parado, andar, correr e combo de ataque. Mago e os mobs ainda usam formas 3D provisórias; habilidades têm efeitos
+O Guerreiro usa o modelo 3D estático `assets/models/guerreiro/guerreiro.glb` (sem esqueleto/animações). O Ninja usa `assets/models/ninja/ninja.glb`, com esqueleto e animações (andar, correr, golpe corpo a corpo e tiro de arco; controladas por `scripts/character_animator.gd`). O Bruxo usa `assets/models/bruxo/bruxo.glb`, com animações de parado, andar, correr e combo de ataque. Mago e os mobs ainda usam formas 3D provisórias; habilidades têm efeitos
 de protótipo. Multiplayer, arte final, animações exclusivas e regras completas
 de estados/CC são etapas posteriores.
+
+## Itens
+
+O catálogo fica em `scripts/item_data.gd` (nome, nível, ataque, ataque mágico, classes, ícone e modelo 3D). Primeiro item: **Espada de Madeira +0** (nível 0, ataque 15–20, ataque mágico 10–15; Guerreiro, Ninja e Bruxo — o Mago não pode usar). Para adicionar um item: coloque o ícone em `assets/icons/items/`, o GLB em `assets/models/items/` e registre uma entrada em `ITEMS`. O ajuste da empunhadura fica em `HAND_GRIP_ROTATION` / `STATIC_GRIP_ROTATION` (`scripts/player.gd`). O GLB da espada tem ~11 MB; vale reduzir texturas para mobile.

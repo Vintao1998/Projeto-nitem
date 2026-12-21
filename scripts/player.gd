@@ -6,6 +6,7 @@ signal notice(text: String)
 
 const GameData = preload("res://scripts/game_data.gd")
 const CharacterAnimator = preload("res://scripts/character_animator.gd")
+const ItemData = preload("res://scripts/item_data.gd")
 const MAX_SPEED_BONUS := 250.0
 const BASE_ATTACK_COOLDOWN := 0.45
 const STORAGE_SLOT_LIMIT := 45
@@ -95,6 +96,7 @@ var respawn_position := Vector3.ZERO
 @onready var sword: Node3D = $Sword
 var skill_effect: MeshInstance3D
 var animator := CharacterAnimator.new()
+var weapon_grips: Dictionary = {}
 
 
 func _enter_tree() -> void:
@@ -103,7 +105,9 @@ func _enter_tree() -> void:
 
 func _ready() -> void:
 	_load_play_time()
+	_mount_weapons()
 	_update_body_visual()
+	_update_weapon_visual()
 	_update_maximum_resources()
 	health = maximum_health
 	mana = maximum_mana
@@ -207,7 +211,7 @@ func _initialize_storage() -> void:
 		if count > 0:
 			_store_item("material", material_name, count)
 	if inventory["has_weapon"]:
-		_store_item("weapon", "Espada de Ferro +%d" % int(inventory["refine_level"]), 1, int(inventory["refine_level"]))
+		_store_item("weapon", ItemData.item_name(ItemData.DEFAULT_WEAPON, int(inventory["refine_level"])), 1, int(inventory["refine_level"]))
 
 
 func _can_store_item(item_kind: String, item_name: String, item_refine_level := 0) -> bool:
@@ -268,7 +272,7 @@ func _storage_name_for_kind(item_kind: String) -> String:
 func _update_weapon_storage() -> void:
 	_remove_storage_item("weapon", 1)
 	if inventory["has_weapon"]:
-		_store_item("weapon", "Espada de Ferro +%d" % int(inventory["refine_level"]), 1, int(inventory["refine_level"]))
+		_store_item("weapon", ItemData.item_name(ItemData.DEFAULT_WEAPON, int(inventory["refine_level"])), 1, int(inventory["refine_level"]))
 
 
 func get_attribute_total(attribute: String) -> int:
@@ -289,7 +293,8 @@ func get_attack_range() -> Vector2i:
 		bonus += 8
 	elif current_class == "Ninja" and weapon_style_index == 1:
 		bonus -= 5
-	return Vector2i(maxi(1, strength * 5 + bonus), maxi(1, strength * 7 + bonus))
+	var weapon := get_weapon_attack_bonus()
+	return Vector2i(maxi(1, strength * 5 + bonus + weapon.x), maxi(1, strength * 7 + bonus + weapon.y))
 
 
 func get_defense() -> int:
@@ -350,7 +355,6 @@ func _update_body_visual() -> void:
 	$NinjaModel.visible = is_ninja
 	$BruxoModel.visible = is_warlock
 	$Body.visible = not (is_warrior or is_ninja or is_warlock)
-	sword.visible = not (is_ninja or is_warlock)
 	animator.reset()
 	if is_ninja:
 		animator.setup($NinjaModel, CharacterAnimator.NINJA)
@@ -360,19 +364,75 @@ func _update_body_visual() -> void:
 		animator.animation_player = null
 
 
+# Rotação do cabo em relação ao osso da mão direita (rig Mixamo).
+const HAND_GRIP_ROTATION := Vector3(-125.0, 0.0, 0.0)
+# O modelo estático do Guerreiro não tem osso: a espada fica fixa na mão direita.
+const STATIC_GRIP_ROTATION := Vector3(-25.0, 0.0, 0.0)
+
+
+func _mount_weapons() -> void:
+	var weapon_id := ItemData.DEFAULT_WEAPON
+	var warrior_grip := ItemData.create_model(weapon_id)
+	warrior_grip.rotation_degrees = STATIC_GRIP_ROTATION
+	sword.add_child(warrior_grip)
+	weapon_grips["Guerreiro"] = warrior_grip
+	for entry in [["Ninja", $NinjaModel], ["Bruxo", $BruxoModel]]:
+		var skeleton := (entry[1] as Node).find_child("Skeleton3D", true, false) as Skeleton3D
+		if skeleton == null:
+			continue
+		var attachment := BoneAttachment3D.new()
+		attachment.name = "RightHandWeapon"
+		attachment.bone_name = "mixamorig_RightHand"
+		skeleton.add_child(attachment)
+		var grip := ItemData.create_model(weapon_id)
+		grip.rotation_degrees = HAND_GRIP_ROTATION
+		attachment.add_child(grip)
+		weapon_grips[entry[0]] = grip
+
+
+func is_weapon_active() -> bool:
+	return inventory["has_weapon"] and ItemData.can_equip(ItemData.DEFAULT_WEAPON, current_class)
+
+
+func get_weapon_attack_bonus() -> Vector2i:
+	if not is_weapon_active():
+		return Vector2i.ZERO
+	return ItemData.get_item(ItemData.DEFAULT_WEAPON)["attack"]
+
+
+func get_weapon_magic_attack() -> Vector2i:
+	if not is_weapon_active():
+		return Vector2i.ZERO
+	return ItemData.get_item(ItemData.DEFAULT_WEAPON)["magic_attack"]
+
+
 func _update_weapon_visual() -> void:
-	var blade := $Sword/Blade as MeshInstance3D
-	var material := blade.material_override.duplicate() as StandardMaterial3D
 	var refine_level: int = inventory["refine_level"]
-	blade.visible = inventory["has_weapon"]
-	material.emission_enabled = refine_level >= 5
-	if refine_level >= 8:
-		material.emission = Color(0.35, 0.8, 1.0) if refine_level < 10 else Color(1.0, 0.58, 0.12)
-		material.emission_energy_multiplier = 1.5 + float(refine_level - 8) * 1.25
-	elif refine_level >= 5:
-		material.emission = Color(0.45, 0.67, 1.0)
-		material.emission_energy_multiplier = 0.55
-	blade.material_override = material
+	for class_key in weapon_grips:
+		var grip := weapon_grips[class_key] as Node3D
+		var shown: bool = is_weapon_active() and current_class == class_key
+		if class_key == "Ninja" and weapon_style_index == 1:
+			shown = false
+		if class_key == "Guerreiro":
+			sword.visible = shown
+		grip.visible = shown
+		_apply_refine_glow(grip, refine_level)
+
+
+func _apply_refine_glow(root: Node, refine_level: int) -> void:
+	for node in root.find_children("*", "MeshInstance3D", true, false):
+		var mesh_instance := node as MeshInstance3D
+		if not mesh_instance.has_meta("base_material"):
+			mesh_instance.set_meta("base_material", mesh_instance.get_active_material(0))
+		var material := (mesh_instance.get_meta("base_material") as Material).duplicate() as StandardMaterial3D
+		material.emission_enabled = refine_level >= 5
+		if refine_level >= 8:
+			material.emission = Color(0.35, 0.8, 1.0) if refine_level < 10 else Color(1.0, 0.58, 0.12)
+			material.emission_energy_multiplier = 1.5 + float(refine_level - 8) * 1.25
+		elif refine_level >= 5:
+			material.emission = Color(0.45, 0.67, 1.0)
+			material.emission_energy_multiplier = 0.55
+		mesh_instance.set_surface_override_material(0, material)
 
 
 func get_refine_materials(level_to_refine: int) -> Array[String]:
@@ -723,6 +783,8 @@ func use_skill(slot: int) -> void:
 	else:
 		var damage := skill_damage + level * 2
 		if current_class in ["Mago", "Bruxo"]:
+			var weapon_magic := get_weapon_magic_attack()
+			damage += randi_range(weapon_magic.x, weapon_magic.y)
 			damage = int(round(damage * (1.0 + get_attribute_total("Inteligência") / 100.0)))
 		var radius := 8.0 if current_class == "Ninja" and "Flecha" in skill_name else 5.0
 		var closest_hit: Node3D
@@ -776,6 +838,7 @@ func set_class(class_name_key: String) -> void:
 
 func set_weapon_style(index: int) -> void:
 	weapon_style_index = clampi(index, 0, GameData.WEAPONS[current_class].size() - 1)
+	_update_weapon_visual()
 	state_changed.emit()
 
 
@@ -876,7 +939,7 @@ func reward_kill(enemy_level: int, rank: String, region_index: int, drop_positio
 	if randf() < equipment_chance:
 		if not inventory["has_weapon"]:
 			var dropped_refine_level := 1 if rank == "Chefe" and randf() < 0.5 else 0
-			_spawn_world_drop("weapon", "Espada de Ferro +%d" % dropped_refine_level, 1, drop_position, dropped_refine_level)
+			_spawn_world_drop("weapon", ItemData.item_name(ItemData.DEFAULT_WEAPON, dropped_refine_level), 1, drop_position, dropped_refine_level)
 		else:
 			_spawn_world_drop("powder", "Pó de Forja", randi_range(1, 3), drop_position)
 	state_changed.emit()

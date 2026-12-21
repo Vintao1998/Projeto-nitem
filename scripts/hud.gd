@@ -1,6 +1,7 @@
 extends CanvasLayer
 
 const GameData = preload("res://scripts/game_data.gd")
+const ItemData = preload("res://scripts/item_data.gd")
 const MinimapScript = preload("res://scripts/minimap.gd")
 const JoystickScript = preload("res://scripts/virtual_joystick.gd")
 const DragDropButtonScript = preload("res://scripts/drag_drop_button.gd")
@@ -642,8 +643,10 @@ func _render_attributes(container: VBoxContainer) -> void:
 
 func _render_bonuses() -> void:
 	var attack: Vector2i = player.get_attack_range()
+	var weapon_magic: Vector2i = player.get_weapon_magic_attack()
 	for text in [
 		"Ataque físico: %d–%d" % [attack.x, attack.y],
+		"Ataque mágico da arma: %d–%d" % [weapon_magic.x, weapon_magic.y],
 		"HP máximo: %d · Regeneração: %.1f%% a cada 3 s" % [player.maximum_health, player.get_health_regen_percent()],
 		"MP máximo: %d" % player.maximum_mana,
 		"Defesa: %d · Redução fixa: %d de dano físico" % [player.get_defense(), player.get_defense() * 3],
@@ -775,11 +778,20 @@ func _equipment_slot(slot_name: String, equipped: bool) -> Control:
 	}[slot_name]
 	icon.single_slot_equipped = equipped
 	icon.custom_minimum_size = Vector2(60, 32)
-	content.add_child(icon)
+	if slot_name == "Arma" and equipped:
+		var weapon_icon := TextureRect.new()
+		weapon_icon.texture = ItemData.get_icon(ItemData.DEFAULT_WEAPON)
+		weapon_icon.custom_minimum_size = Vector2(60, 32)
+		weapon_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		weapon_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		weapon_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		content.add_child(weapon_icon)
+	else:
+		content.add_child(icon)
 	var label := _label("%s%s" % [slot_name, " +%d" % player.inventory["refine_level"] if equipped else ""], 11)
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	content.add_child(label)
-	panel.tooltip_text = "%s +%d" % [player.get_weapon_name(), player.inventory["refine_level"]] if equipped else "%s · equipamento futuro" % slot_name
+	panel.tooltip_text = (ItemData.describe(ItemData.DEFAULT_WEAPON, player.inventory["refine_level"]) if player.is_weapon_active() else "%s +%d" % [player.get_weapon_name(), player.inventory["refine_level"]]) if equipped else "%s · equipamento futuro" % slot_name
 	return panel
 
 
@@ -808,8 +820,14 @@ func _render_storage() -> void:
 				item_button.pressed.connect(_on_use_inventory_item.bind(item_kind))
 			else:
 				item_button = _make_button("", Vector2(50, 48), 10)
-			item_button.text = "%s\n%d" % [_storage_item_icon(item_kind), item["amount"]]
-			item_button.tooltip_text = "%s × %d" % [item["name"], item["amount"]]
+			if item_kind == "weapon":
+				item_button.icon = ItemData.get_icon(ItemData.DEFAULT_WEAPON)
+				item_button.expand_icon = true
+				item_button.text = ""
+				item_button.tooltip_text = ItemData.describe(ItemData.DEFAULT_WEAPON, int(item.get("refine_level", 0)))
+			else:
+				item_button.text = "%s\n%d" % [_storage_item_icon(item_kind), item["amount"]]
+				item_button.tooltip_text = "%s × %d" % [item["name"], item["amount"]]
 			_style_slot(item_button, true)
 		else:
 			item_button = _make_button("", Vector2(50, 48), 10)

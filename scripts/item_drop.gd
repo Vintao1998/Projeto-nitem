@@ -1,5 +1,7 @@
 extends RigidBody3D
 
+const ItemData = preload("res://scripts/item_data.gd")
+
 var item_kind := "gold"
 var item_name := "Moedas"
 var amount := 1
@@ -37,18 +39,19 @@ func _ready() -> void:
 		coin_mesh.height = 0.09
 		mesh_instance.mesh = coin_mesh
 	elif item_kind == "weapon":
-		var weapon_mesh := BoxMesh.new()
-		weapon_mesh.size = Vector3(0.13, 0.72, 0.13)
-		mesh_instance.mesh = weapon_mesh
-		mesh_instance.rotation.z = deg_to_rad(-25.0)
+		var weapon_model := ItemData.create_model(ItemData.DEFAULT_WEAPON)
+		weapon_model.position.y = 0.3
+		weapon_model.rotation_degrees = Vector3(0.0, 0.0, -70.0)
+		add_child(weapon_model)
 	else:
 		var item_mesh := SphereMesh.new()
 		item_mesh.radius = 0.3
 		item_mesh.height = 0.6
 		mesh_instance.mesh = item_mesh
-	mesh_instance.material_override = material
-	mesh_instance.position.y = 0.22
-	add_child(mesh_instance)
+	if item_kind != "weapon":
+		mesh_instance.material_override = material
+		mesh_instance.position.y = 0.22
+		add_child(mesh_instance)
 
 	var label := Label3D.new()
 	label.name = "DropLabel"
