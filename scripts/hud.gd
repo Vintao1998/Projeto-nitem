@@ -796,44 +796,56 @@ func _equipment_slot(slot_name: String, equipped: bool) -> Control:
 
 
 func _render_storage() -> void:
-	modal_content.add_child(_label("ARMAZENAMENTO · %d / %d espaços ocupados" % [player.storage_items.size(), player.STORAGE_SLOT_LIMIT], 15))
+	modal_content.add_child(_label("ARMAZENAMENTO · %d / %d espaços ocupados" % [player.get_storage_slots_used(), player.STORAGE_SLOT_LIMIT], 15))
 	modal_content.add_child(_label("Arraste poções para a barra rápida.", 12))
-	var storage_grid := GridContainer.new()
+	var columns := 9
+	var cell := Vector2(50, 48)
+	var gap := 4.0
+	var rows := ceili(float(player.STORAGE_SLOT_LIMIT) / columns)
+	var storage_grid := Control.new()
 	storage_grid.name = "StorageGrid"
-	storage_grid.columns = 9
-	storage_grid.add_theme_constant_override("h_separation", 4)
-	storage_grid.add_theme_constant_override("v_separation", 4)
+	storage_grid.custom_minimum_size = Vector2(columns * (cell.x + gap), rows * (cell.y + gap))
 	modal_content.add_child(storage_grid)
-	for slot_index in range(player.STORAGE_SLOT_LIMIT):
+	var occupied := {}
+	for item in player.storage_items:
+		var item_kind: String = item["kind"]
+		var span := ItemData.slot_size(item_kind)
+		var origin := _find_free_cell(occupied, columns, rows, span)
+		if origin.x < 0:
+			continue
+		for dy in span.y:
+			for dx in span.x:
+				occupied[Vector2i(origin.x + dx, origin.y + dy)] = true
 		var item_button: Button
-		if slot_index < player.storage_items.size():
-			var item: Dictionary = player.storage_items[slot_index]
-			var item_kind: String = item["kind"]
-			if item_kind in ["health", "mana", "stamina", "movement", "attack"]:
-				var drag_button = DragDropButtonScript.new()
-				drag_button.item_type = item_kind
-				drag_button.hud = self
-				item_button = drag_button
-				item_button.custom_minimum_size = Vector2(50, 48)
-				item_button.add_theme_font_size_override("font_size", 10)
-				item_button.focus_mode = Control.FOCUS_NONE
-				item_button.pressed.connect(_on_use_inventory_item.bind(item_kind))
-			else:
-				item_button = _make_button("", Vector2(50, 48), 10)
-			if item_kind == "weapon":
-				item_button.icon = ItemData.get_icon(ItemData.DEFAULT_WEAPON)
-				item_button.expand_icon = true
-				item_button.text = ""
-				item_button.tooltip_text = ItemData.describe(ItemData.DEFAULT_WEAPON, int(item.get("refine_level", 0)))
-			else:
-				item_button.text = "%s\n%d" % [_storage_item_icon(item_kind), item["amount"]]
-				item_button.tooltip_text = "%s × %d" % [item["name"], item["amount"]]
-			_style_slot(item_button, true)
+		if item_kind in ["health", "mana", "stamina", "movement", "attack"]:
+			var drag_button = DragDropButtonScript.new()
+			drag_button.item_type = item_kind
+			drag_button.hud = self
+			item_button = drag_button
+			item_button.add_theme_font_size_override("font_size", 10)
+			item_button.focus_mode = Control.FOCUS_NONE
+			item_button.pressed.connect(_on_use_inventory_item.bind(item_kind))
 		else:
-			item_button = _make_button("", Vector2(50, 48), 10)
-			item_button.disabled = true
-			_style_slot(item_button, false)
-		storage_grid.add_child(item_button)
+			item_button = _make_button("", cell, 10)
+		if item_kind == "weapon":
+			item_button.icon = ItemData.get_icon(ItemData.DEFAULT_WEAPON)
+			item_button.expand_icon = true
+			item_button.text = ""
+			item_button.tooltip_text = ItemData.describe(ItemData.DEFAULT_WEAPON, int(item.get("refine_level", 0)))
+		else:
+			item_button.text = "%s\n%d" % [_storage_item_icon(item_kind), item["amount"]]
+			item_button.tooltip_text = "%s × %d" % [item["name"], item["amount"]]
+		_style_slot(item_button, true)
+		_place_slot(storage_grid, item_button, origin, span, cell, gap)
+	for row in rows:
+		for column in columns:
+			var position := Vector2i(column, row)
+			if occupied.has(position):
+				continue
+			var empty_button := _make_button("", cell, 10)
+			empty_button.disabled = true
+			_style_slot(empty_button, false)
+			_place_slot(storage_grid, empty_button, position, Vector2i.ONE, cell, gap)
 	var actions := HBoxContainer.new()
 	actions.add_theme_constant_override("separation", 6)
 	modal_content.add_child(actions)
@@ -866,6 +878,26 @@ func _render_storage() -> void:
 		quick_picker.select(quick_slot_types.find(player.quick_slot_items[slot]))
 		quick_picker.item_selected.connect(_on_quick_slot_selected.bind(slot))
 		quick_slot_row.add_child(quick_picker)
+
+
+func _find_free_cell(occupied: Dictionary, columns: int, rows: int, span: Vector2i) -> Vector2i:
+	for row in rows - span.y + 1:
+		for column in columns - span.x + 1:
+			var fits := true
+			for dy in span.y:
+				for dx in span.x:
+					if occupied.has(Vector2i(column + dx, row + dy)):
+						fits = false
+			if fits:
+				return Vector2i(column, row)
+	return Vector2i(-1, -1)
+
+
+func _place_slot(grid: Control, button: Control, origin: Vector2i, span: Vector2i, cell: Vector2, gap: float) -> void:
+	button.custom_minimum_size = Vector2(cell.x * span.x + gap * (span.x - 1), cell.y * span.y + gap * (span.y - 1))
+	button.size = button.custom_minimum_size
+	button.position = Vector2(origin.x * (cell.x + gap), origin.y * (cell.y + gap))
+	grid.add_child(button)
 
 
 func _storage_item_icon(item_kind: String) -> String:

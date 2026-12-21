@@ -218,7 +218,15 @@ func _can_store_item(item_kind: String, item_name: String, item_refine_level := 
 	for stack in storage_items:
 		if stack["kind"] == item_kind and stack["name"] == item_name and int(stack["refine_level"]) == item_refine_level:
 			return true
-	return storage_items.size() < STORAGE_SLOT_LIMIT
+	return get_storage_slots_used() + ItemData.slot_cells(item_kind) <= STORAGE_SLOT_LIMIT
+
+
+# Equipamentos como a espada ocupam mais de um espaço (2, na vertical).
+func get_storage_slots_used() -> int:
+	var used := 0
+	for stack in storage_items:
+		used += ItemData.slot_cells(str(stack["kind"]))
+	return used
 
 
 func _store_item(item_kind: String, item_name: String, amount: int, item_refine_level := 0) -> bool:
@@ -228,7 +236,7 @@ func _store_item(item_kind: String, item_name: String, amount: int, item_refine_
 		if stack["kind"] == item_kind and stack["name"] == item_name and int(stack["refine_level"]) == item_refine_level:
 			stack["amount"] = int(stack["amount"]) + amount
 			return true
-	if storage_items.size() >= STORAGE_SLOT_LIMIT:
+	if get_storage_slots_used() + ItemData.slot_cells(item_kind) > STORAGE_SLOT_LIMIT:
 		return false
 	storage_items.append({
 		"kind": item_kind,

@@ -55,3 +55,5 @@ de estados/CC são etapas posteriores.
 ## Itens
 
 O catálogo fica em `scripts/item_data.gd` (nome, nível, ataque, ataque mágico, classes, ícone e modelo 3D). Primeiro item: **Espada de Madeira +0** (nível 0, ataque 15–20, ataque mágico 10–15; Guerreiro, Ninja e Bruxo — o Mago não pode usar). Para adicionar um item: coloque o ícone em `assets/icons/items/`, o GLB em `assets/models/items/` e registre uma entrada em `ITEMS`. O ajuste da empunhadura fica em `HAND_GRIP_ROTATION` / `STATIC_GRIP_ROTATION` (`scripts/player.gd`). O GLB da espada tem ~11 MB; vale reduzir texturas para mobile.
+
+A Espada de Madeira +0 é a arma inicial de Guerreiro, Ninja e Bruxo (Shura) e ocupa 2 espaços na vertical no armazenamento (`ItemData.slot_size`).

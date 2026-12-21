@@ -62,3 +62,13 @@ static func describe(item_id: String, refine_level := 0) -> String:
 		item_name(item_id, refine_level), data["required_level"], attack.x, attack.y,
 		magic.x, magic.y, ", ".join(data["classes"]),
 	]
+
+
+# Tamanho no armazenamento (colunas, linhas). A arma ocupa 2 espaços na vertical.
+static func slot_size(item_kind: String) -> Vector2i:
+	return Vector2i(1, 2) if item_kind == "weapon" else Vector2i(1, 1)
+
+
+static func slot_cells(item_kind: String) -> int:
+	var size := slot_size(item_kind)
+	return size.x * size.y
