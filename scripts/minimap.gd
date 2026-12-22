@@ -3,10 +3,10 @@ extends Control
 signal map_requested
 
 const GameData = preload("res://scripts/game_data.gd")
-const MAP_HALF_SIZE := 360.0
-const REGION_DEPTH := 144.0
+const MapData = preload("res://scripts/map_data.gd")
+const MAP_HALF_SIZE := MapData.MAP_HALF_SIZE
+const PLAN_TEXTURE: Texture2D = preload("res://assets/mapa/mapa_central_referencia.png")
 const MINIMAP_RADIUS := 20.0
-const WORLD_SCALE := 3.0
 
 var player: Node3D
 var map_world: Node
@@ -83,30 +83,18 @@ func _draw() -> void:
 		return
 	var map_rect := Rect2(Vector2.ZERO, size)
 	draw_rect(map_rect, Color(0.04, 0.08, 0.08, 0.92), true)
-	var west_edge := -MAP_HALF_SIZE if full_map else player.global_position.x - MINIMAP_RADIUS
-	var east_edge := MAP_HALF_SIZE if full_map else player.global_position.x + MINIMAP_RADIUS
-	for index in range(GameData.REGIONS.size()):
-		var region: Dictionary = GameData.REGIONS[index]
-		var north_edge := MAP_HALF_SIZE - REGION_DEPTH * float(index)
-		var south_edge := north_edge - REGION_DEPTH
-		var top_left := _map_position(Vector3(west_edge, 0, north_edge))
-		var bottom_right := _map_position(Vector3(east_edge, 0, south_edge))
-		draw_rect(Rect2(top_left, bottom_right - top_left), region["color"].darkened(0.18), true)
-		if index > 0:
-			var boundary_y := _map_position(Vector3(0, 0, north_edge)).y
-			draw_line(Vector2(0, boundary_y), Vector2(size.x, boundary_y), Color(0.86, 0.9, 0.82, 0.7), 1.0)
-
-	draw_line(_map_position(Vector3(0, 0, MAP_HALF_SIZE)), _map_position(Vector3(0, 0, -MAP_HALF_SIZE)), Color(0.68, 0.57, 0.38, 0.95), 3.0)
-	draw_line(_map_position(Vector3(-90.0 * WORLD_SCALE, 0, 0)), _map_position(Vector3(90.0 * WORLD_SCALE, 0, 0)), Color(0.68, 0.57, 0.38, 0.95), 3.0)
-	_draw_world_rect(Vector3(29, 0, -4) * WORLD_SCALE, Vector2(18, 47) * WORLD_SCALE, deg_to_rad(-12.0), Color(0.08, 0.68, 0.79, 0.95))
-	_draw_world_rect(Vector3(38, 0, 25) * WORLD_SCALE, Vector2(32, 16) * WORLD_SCALE, deg_to_rad(20.0), Color(0.08, 0.68, 0.79, 0.95))
-	_draw_world_rect(Vector3(20, 0, -34) * WORLD_SCALE, Vector2(27, 15) * WORLD_SCALE, deg_to_rad(-22.0), Color(0.08, 0.68, 0.79, 0.95))
-	for region_index in range(GameData.REGIONS.size()):
-		var dungeon_z := MAP_HALF_SIZE - REGION_DEPTH * (float(region_index) + 0.5) - 16.0 * WORLD_SCALE
-		var dungeon_x := -96.0 * WORLD_SCALE if region_index % 2 == 0 else 96.0 * WORLD_SCALE
-		var dungeon_position := Vector3(dungeon_x, 0, dungeon_z)
-		if _is_visible(dungeon_position):
-			draw_circle(_map_position(dungeon_position), 3.2, Color(0.95, 0.3, 0.24))
+	var plan: Texture2D = PLAN_TEXTURE
+	var px := MapData.PLAN_PX / MapData.MAP_SIZE
+	if full_map:
+		draw_texture_rect(plan, map_rect, false)
+	else:
+		var span := MINIMAP_RADIUS * 2.0 * px
+		var center := MapData.world_to_plan(player.global_position)
+		draw_texture_rect_region(plan, map_rect, Rect2(center - Vector2(span, span) * 0.5, Vector2(span, span)))
+	for i in range(MapData.AREA_PX.size()):
+		var area_pos := MapData.area_center(i)
+		if _is_visible(area_pos):
+			draw_circle(_map_position(area_pos), 3.2, Color(0.95, 0.3, 0.24))
 	for smith in get_tree().get_nodes_in_group("blacksmith"):
 		if is_instance_valid(smith) and _is_visible(smith.global_position):
 			draw_circle(_map_position(smith.global_position), 3.2, Color(1.0, 0.82, 0.28))

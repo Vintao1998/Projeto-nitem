@@ -5,6 +5,7 @@ signal state_changed
 signal notice(text: String)
 
 const GameData = preload("res://scripts/game_data.gd")
+const MapData = preload("res://scripts/map_data.gd")
 const CharacterAnimator = preload("res://scripts/character_animator.gd")
 const ItemData = preload("res://scripts/item_data.gd")
 const MAX_SPEED_BONUS := 250.0
@@ -448,7 +449,7 @@ func _apply_refine_glow(root: Node, refine_level: int) -> void:
 
 
 func get_refine_materials(level_to_refine: int) -> Array[String]:
-	var region: Dictionary = GameData.REGIONS[GameData.get_region_index(global_position.z)]
+	var region: Dictionary = GameData.REGIONS[MapData.get_region_index(global_position)]
 	if level_to_refine <= 3:
 		return [region["common_material"]]
 	if level_to_refine <= 6:
@@ -978,7 +979,7 @@ func attempt_refine(use_protection: bool) -> String:
 		return "Moedas insuficientes."
 	if int(inventory["powder"]) <= 0:
 		return "Falta Pó de Forja."
-	var region_index := GameData.get_region_index(global_position.z)
+	var region_index := MapData.get_region_index(global_position)
 	var region: Dictionary = GameData.REGIONS[region_index]
 	var materials: Dictionary = inventory["materials"]
 	var needed := get_refine_materials(refine_level)
@@ -1029,7 +1030,7 @@ func recycle_weapon() -> String:
 		var powder_amount_medium := randi_range(4, 6)
 		inventory["powder"] += powder_amount_medium
 		_store_item("powder", "Pó de Forja", powder_amount_medium)
-		var region: Dictionary = GameData.REGIONS[GameData.get_region_index(global_position.z)]
+		var region: Dictionary = GameData.REGIONS[MapData.get_region_index(global_position)]
 		var common: String = region["common_material"]
 		inventory["materials"][common] = int(inventory["materials"].get(common, 0)) + 1
 		_store_item("material", common, 1)

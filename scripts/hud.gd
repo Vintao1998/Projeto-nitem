@@ -1,6 +1,7 @@
 extends CanvasLayer
 
 const GameData = preload("res://scripts/game_data.gd")
+const MapData = preload("res://scripts/map_data.gd")
 const ItemData = preload("res://scripts/item_data.gd")
 const MinimapScript = preload("res://scripts/minimap.gd")
 const JoystickScript = preload("res://scripts/virtual_joystick.gd")
@@ -394,7 +395,7 @@ func _refresh_status() -> void:
 	mana_bar.max_value = player.maximum_mana
 	mana_bar.value = player.mana
 	status_text.text = "%s Nv.%d  |  %d moedas" % [player.current_class, player.level, player.inventory["gold"]]
-	var region_index := GameData.get_region_index(player.global_position.z)
+	var region_index := MapData.get_region_index(player.global_position)
 	var region: Dictionary = GameData.REGIONS[region_index]
 	region_text.text = "%s · Nv. %d–%d" % [region["name"], region["levels"].x, region["levels"].y]
 	var names: Array = player.get_skill_names()
@@ -962,7 +963,7 @@ func assign_quick_slot(slot: int, item_type: String) -> void:
 
 
 func _render_quests() -> void:
-	var region_index := GameData.get_region_index(player.global_position.z)
+	var region_index := MapData.get_region_index(player.global_position)
 	var region: Dictionary = GameData.REGIONS[region_index]
 	modal_content.add_child(_label("Região atual: %s" % region["name"], 18))
 	modal_content.add_child(_label("Objetivo: derrote criaturas da região para obter XP, moedas e materiais.", 15))
@@ -1041,7 +1042,7 @@ func _on_recycle() -> void:
 
 
 func _on_fuse() -> void:
-	_show_notice(player.fuse_materials(GameData.get_region_index(player.global_position.z)))
+	_show_notice(player.fuse_materials(MapData.get_region_index(player.global_position)))
 
 
 func _on_attempt_refine() -> void:

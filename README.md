@@ -57,3 +57,13 @@ de estados/CC são etapas posteriores.
 O catálogo fica em `scripts/item_data.gd` (nome, nível, ataque, ataque mágico, classes, ícone e modelo 3D). Primeiro item: **Espada de Madeira +0** (nível 0, ataque 15–20, ataque mágico 10–15; Guerreiro, Ninja e Bruxo — o Mago não pode usar). Para adicionar um item: coloque o ícone em `assets/icons/items/`, o GLB em `assets/models/items/` e registre uma entrada em `ITEMS`. O ajuste da empunhadura fica em `HAND_GRIP_ROTATION` / `STATIC_GRIP_ROTATION` (`scripts/player.gd`). O GLB da espada tem ~11 MB; vale reduzir texturas para mobile.
 
 A Espada de Madeira +0 é a arma inicial de Guerreiro, Ninja e Bruxo (Shura) e ocupa 2 espaços na vertical no armazenamento (`ItemData.slot_size`).
+
+## Mapa 1 – Central
+
+Ilha de 960x960 m baseada na planta `assets/mapa/mapa_central_referencia.png` (1254x1254 px).
+
+- Conversão planta → mundo: `x = (px/1254 - 0.5) * 960`, `z = (py/1254 - 0.5) * 960` (norte = -z). Helper: `MapData.px_to_world()` em `scripts/map_data.gd`.
+- `assets/mapa/agua.png`: máscara de água/área bloqueada (célula = 4 m). `assets/mapa/splat.png`: mistura de grama/caminho/areia/pedra. Ambos são gerados por `tools/gerar_mapa.py` (precisa de numpy, scipy e pillow).
+- Terreno, paredes invisíveis no mar/rio e o mar estão em `scripts/world_map.gd`. Texturas realistas: preencha `tex_grass`, `tex_path`, `tex_sand`, `tex_stone` no shader.
+- Marcadores de NPC, áreas de respawn (3 regiões de mobs) e área pacífica estão em `scripts/map_data.gd`.
+- Objetos (prédios, pontes, árvores) ainda não existem: serão adicionados como GLB com coordenadas da planta.

@@ -104,11 +104,6 @@ const REGIONS := [
 ]
 
 
-static func get_region_index(world_z: float) -> int:
-	var index := int(floor((360.0 - world_z) / 144.0))
-	return clampi(index, 0, REGIONS.size() - 1)
-
-
 static func get_skill_names(class_name_key: String, doctrine_index: int, shared_slots: Array) -> Array[String]:
 	var result: Array[String] = []
 	for skill_name in FORMATION_SKILLS[class_name_key][doctrine_index]:
