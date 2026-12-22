@@ -56,10 +56,10 @@ func _create_terrain() -> void:
 
 func _create_map_boundaries() -> void:
 	var walls: Array[Dictionary] = [
-		{"name": "BoundaryWest", "position": Vector3(-MAP_HALF_SIZE, 0, 0), "size": Vector3(BOUNDARY_THICKNESS, BOUNDARY_HEIGHT, MAP_HALF_SIZE * 2.0)},
-		{"name": "BoundaryEast", "position": Vector3(MAP_HALF_SIZE, 0, 0), "size": Vector3(BOUNDARY_THICKNESS, BOUNDARY_HEIGHT, MAP_HALF_SIZE * 2.0)},
-		{"name": "BoundaryNorth", "position": Vector3(0, 0, -MAP_HALF_SIZE), "size": Vector3(MAP_HALF_SIZE * 2.0, BOUNDARY_HEIGHT, BOUNDARY_THICKNESS)},
-		{"name": "BoundarySouth", "position": Vector3(0, 0, MAP_HALF_SIZE), "size": Vector3(MAP_HALF_SIZE * 2.0, BOUNDARY_HEIGHT, BOUNDARY_THICKNESS)},
+		{"name": "BoundaryWest", "position": Vector3(-MAP_HALF_SIZE.x, 0, 0), "size": Vector3(BOUNDARY_THICKNESS, BOUNDARY_HEIGHT, MAP_HALF_SIZE.y * 2.0)},
+		{"name": "BoundaryEast", "position": Vector3(MAP_HALF_SIZE.x, 0, 0), "size": Vector3(BOUNDARY_THICKNESS, BOUNDARY_HEIGHT, MAP_HALF_SIZE.y * 2.0)},
+		{"name": "BoundaryNorth", "position": Vector3(0, 0, -MAP_HALF_SIZE.y), "size": Vector3(MAP_HALF_SIZE.x * 2.0, BOUNDARY_HEIGHT, BOUNDARY_THICKNESS)},
+		{"name": "BoundarySouth", "position": Vector3(0, 0, MAP_HALF_SIZE.y), "size": Vector3(MAP_HALF_SIZE.x * 2.0, BOUNDARY_HEIGHT, BOUNDARY_THICKNESS)},
 	]
 	for wall_data in walls:
 		var wall := StaticBody3D.new()

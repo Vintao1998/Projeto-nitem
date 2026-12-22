@@ -57,15 +57,15 @@ O catálogo fica em `scripts/item_data.gd` (nome, nível, ataque, ataque mágico
 
 A Espada de Madeira +0 é a arma inicial de Guerreiro, Ninja e Bruxo (Shura) e ocupa 2 espaços na vertical no armazenamento (`ItemData.slot_size`).
 
-## Mapa 1 – Central
+## Mapa 1 – Vale da Serra
 
-Ilha de 960x960 m com praia em todo o litoral, rio em anel em volta da cidade e montanhas intransponíveis fora dos corredores de passagem.
+Mapa retangular de 960 × 1280 m (norte no topo) a partir da planta "Vale da Serra": baía ao sul, rio sinuoso em volta da vila de Alvorada, três rios, ilhota, montanhas nas bordas e cristas rochosas no vale.
 
-- Layout base: planta `assets/mapa/mapa_central_referencia.png` (1254x1254 px). Ela é só referência; o jogo e o minimapa não a usam como imagem.
-- **Tudo é gerado por `tools/gerar_relevo.py`** (precisa de numpy, scipy e pillow). Entradas: `tools/agua_planta.png` e `tools/splat_planta.png` (planta convertida; a pasta `tools/` tem `.gdignore`). Saídas em `assets/mapa/`: `agua.png` (máscara de água/bloqueio, célula = 4 m), `splat.png` (mistura de texturas), `altura.png` (relevo 241x241, 16 bits em R/G) e `minimapa.png` (1024x1024, norte no topo).
-- Passagens: cidade plana, 3 áreas de mobs (planas), litoral e estradas em anel/cruz (lista `ROADS` no script). O resto do terreno é montanha com paredões acima de 45°, que o personagem não sobe (~80% da terra é caminhável, o restante é bloqueio). O script confere se as áreas de mobs são alcançáveis a partir da praça.
-- Para mudar bloqueios ou trilhas: edite `ROADS` e as larguras de corredor no script, rode `python tools/gerar_relevo.py` e reabra o projeto no Godot.
-- Texturas CC0 (ambientCG) em `assets/mapa/texturas/`. Trilhas e praça usam cascalho claro; encostas viram rocha e picos acima de ~46 m têm neve (shader em `scripts/world_map.gd`). `height_at(x, z)` devolve a altura do chão.
-- Conversão planta → mundo: `x = (px/1254 - 0.5) * 960`, `z = (py/1254 - 0.5) * 960` (norte = -z). Helper: `MapData.px_to_world()` em `scripts/map_data.gd`.
-- Terreno, paredes invisíveis na água e o mar estão em `scripts/world_map.gd`. Marcadores de NPC, áreas de respawn e área pacífica estão em `scripts/map_data.gd`.
-- Objetos (prédios, pontes, árvores) ainda não existem: serão adicionados como GLB com coordenadas da planta.
+- **Tudo é gerado por `tools/gerar_relevo.py`** (precisa de numpy, scipy e pillow). O layout (rios, costa, pontes, estradas, cristas, montanhas e florestas) está em listas no topo do script, em pixels da planta (864 × 1152). Saídas em `assets/mapa/`: `agua.png` (máscara de água/bloqueio, célula = 4 m), `splat.png` (mistura de texturas), `altura.png` (relevo 241 × 321, 16 bits em R/G), `floresta.png` (densidade de árvores) e `minimapa.png` (768 × 1024).
+- Bloqueios: mar e rios (paredes invisíveis; só as pontes cruzam), montanhas e cristas rochosas com paredões acima de 45°, que o personagem não sobe. As estradas abrem passagem pelas cristas e montanhas. O script confere se praça, Posto Avançado, porto, torre e fazenda são alcançáveis a pé.
+- Pontes: lista `BRIDGES` (no script e em `scripts/map_data.gd`); o jogo cria o tabuleiro e os guarda-corpos em `scripts/world_map.gd`.
+- Árvores: pinheiros simples plantados em `scripts/world_map.gd` a partir de `floresta.png`, em blocos com distância máxima de visão.
+- Texturas CC0 (ambientCG) em `assets/mapa/texturas/`: grama (também escurecida nas florestas), cascalho tingido como terra batida nas estradas, areia nas margens, pedra na praça e rocha nas encostas e picos (shader em `scripts/world_map.gd`). `height_at(x, z)` devolve a altura do chão.
+- Conversão planta → mundo: `x = (px/864 - 0.5) * 960`, `z = (py/1152 - 0.5) * 1280`. Helper: `MapData.px_to_world()`.
+- NPCs e a área pacífica estão em `scripts/map_data.gd`. As três áreas de respawn atuais são provisórias; as áreas de mobs e bandeiras da planta serão redefinidas depois.
+- Prédios, muralha da vila e demais objetos ainda não existem: serão adicionados como GLB com coordenadas da planta.

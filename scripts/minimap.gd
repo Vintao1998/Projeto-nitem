@@ -124,10 +124,10 @@ func _draw_terrain(map_rect: Rect2) -> void:
 	if full_map:
 		draw_texture_rect(MAP_TEXTURE, map_rect, false)
 		return
-	var texels_per_meter := texture_size.x / (MAP_HALF_SIZE * 2.0)
-	var center := (Vector2(player.global_position.x, player.global_position.z) + Vector2(MAP_HALF_SIZE, MAP_HALF_SIZE)) * texels_per_meter
+	var texels_per_meter := texture_size / (MAP_HALF_SIZE * 2.0)
+	var center := (Vector2(player.global_position.x, player.global_position.z) + MAP_HALF_SIZE) * texels_per_meter
 	var half_extent := MINIMAP_RADIUS * texels_per_meter
-	draw_texture_rect_region(MAP_TEXTURE, map_rect, Rect2(center - Vector2(half_extent, half_extent), Vector2(half_extent, half_extent) * 2.0))
+	draw_texture_rect_region(MAP_TEXTURE, map_rect, Rect2(center - half_extent, half_extent * 2.0))
 
 
 func _draw_world_rect(center: Vector3, dimensions: Vector2, angle: float, color: Color) -> void:
@@ -145,14 +145,14 @@ func _draw_world_rect(center: Vector3, dimensions: Vector2, angle: float, color:
 
 func _is_visible(world_position: Vector3) -> bool:
 	if full_map:
-		return absf(world_position.x) <= MAP_HALF_SIZE and absf(world_position.z) <= MAP_HALF_SIZE
+		return absf(world_position.x) <= MAP_HALF_SIZE.x and absf(world_position.z) <= MAP_HALF_SIZE.y
 	return absf(world_position.x - player.global_position.x) <= MINIMAP_RADIUS and absf(world_position.z - player.global_position.z) <= MINIMAP_RADIUS
 
 
 func _map_position(world_position: Vector3) -> Vector2:
 	if full_map:
-		var normalized_x := (world_position.x + MAP_HALF_SIZE) / (MAP_HALF_SIZE * 2.0)
-		var normalized_z := (world_position.z + MAP_HALF_SIZE) / (MAP_HALF_SIZE * 2.0)
+		var normalized_x := (world_position.x + MAP_HALF_SIZE.x) / (MAP_HALF_SIZE.x * 2.0)
+		var normalized_z := (world_position.z + MAP_HALF_SIZE.y) / (MAP_HALF_SIZE.y * 2.0)
 		return Vector2(normalized_x * size.x, normalized_z * size.y)
 	var normalized_x := (world_position.x - player.global_position.x + MINIMAP_RADIUS) / (MINIMAP_RADIUS * 2.0)
 	var normalized_z := (world_position.z - player.global_position.z + MINIMAP_RADIUS) / (MINIMAP_RADIUS * 2.0)

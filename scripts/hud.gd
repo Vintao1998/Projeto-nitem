@@ -972,13 +972,13 @@ func _render_quests() -> void:
 
 
 func _render_map() -> void:
-	modal_content.add_child(_label("Mundo · 960 × 960 · sua posição", 16))
+	modal_content.add_child(_label("Vale da Serra · 960 × 1280 · sua posição", 16))
 	var map_view = MinimapScript.new()
 	map_view.full_map = true
 	map_view.player = player
 	map_view.map_world = game
-	map_view.custom_minimum_size = Vector2(460, 300)
-	map_view.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	map_view.custom_minimum_size = Vector2(300, 400)
+	map_view.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	modal_content.add_child(map_view)
 	for region in GameData.REGIONS:
 		var level_range: Vector2i = region["levels"]
