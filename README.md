@@ -15,7 +15,7 @@ editor Godot 4.8 e execute a cena principal.
 - A prévia usa o modelo provisório do jogo e mostra a arma atual, inclusive suas mudanças de refino. Os demais espaços de equipamento são apenas marcadores para sistemas futuros.
 - As coordenadas X/Z atuais aparecem abaixo do minimapa.
 - HUD com HP e MP; a barra de stamina foi removida da interface.
-- Minimap circular clicável com área de 40 × 40 ao redor do jogador; o mapa completo mostra somente sua posição.
+- Minimapa circular clicável com o terreno (relevo sombreado, água, trilhas e montanhas) numa área de 100 × 100 m ao redor do jogador; o norte fica no topo. O mapa completo mostra a ilha inteira e sua posição.
 - Velocidades de movimento e ataque têm bônus base de 50% e limite de 250%; Defesa também aumenta a velocidade de movimento.
 - Barra de HP do inimigo aparece sobre o alvo atacado.
 - O botão superior **MENU** abre personagem/inventário, bônus, habilidades, missões e mapa. A escolha provisória de classe, arma e doutrina está em habilidades.
@@ -25,7 +25,7 @@ editor Godot 4.8 e execute a cena principal.
 ## Sistemas incluídos
 
 - HUD com HP, mana, nível, moedas e quatro anéis de EXP.
-- Minimap com regiões, trilhas, água decorativa, masmorras, Ferreiro e mobs.
+- Minimapa com o terreno do Mapa 1, Ferreiro, NPCs, áreas de respawn e mobs próximos.
 - Quatro classes, duas doutrinas por classe e os bancos de habilidades do GDD.
 - 50 mobs de protótipo: 5 comuns, 3 subchefes e 2 chefes em cada região.
 - Combate local, perseguidores, progressão até nível 40 e quatro pontos por nível.
@@ -33,8 +33,7 @@ editor Godot 4.8 e execute a cena principal.
 - Moedas e itens de mobs caem no chão e são coletados ao tocar/clicar neles de perto.
 - Refino +0 a +10 com probabilidades do GDD, proteção contra destruição e
   brilho visual a partir de +5.
-- Mapa de 720 × 720, cinco biomas, praça central, trilha, vegetação brasileira,
-  rios/lagoas bloqueados e cinco entradas de masmorra.
+- Mapa 1 – Central de 960 × 960 m com relevo (colinas e montanhas de até ~40 m), praça central plana, trilhas, rio em anel e mar bloqueados (ver seção abaixo).
 - Progressão de nível com três vezes mais XP necessária do que a configuração anterior.
 
 ## Atributos e bônus
@@ -66,6 +65,8 @@ Ilha de 960x960 m baseada na planta `assets/mapa/mapa_central_referencia.png` (1
 - Texturas CC0 (ambientCG) em `assets/mapa/texturas/`.
 - Conversão planta → mundo: `x = (px/1254 - 0.5) * 960`, `z = (py/1254 - 0.5) * 960` (norte = -z). Helper: `MapData.px_to_world()` em `scripts/map_data.gd`.
 - `assets/mapa/agua.png`: máscara de água/área bloqueada (célula = 4 m). `assets/mapa/splat.png`: mistura de grama/caminho/areia/pedra. Ambos são gerados por `tools/gerar_mapa.py` (precisa de numpy, scipy e pillow).
+- `assets/mapa/altura.png`: relevo (grade 241×241, 16 bits em R/G) e `assets/mapa/minimapa.png`: minimapa 1024×1024 sombreado. Ambos são gerados por `tools/gerar_relevo.py` (depende de `agua.png` e `splat.png`; precisa de numpy, scipy e pillow). Maciços montanhosos ficam nos cantos externos; a praça, as áreas de respawn e as trilhas ficam planas. O declive é limitado a ~40°.
+- O terreno usa rocha em encostas íngremes e neve acima de ~35 m (shader em `scripts/world_map.gd`); `height_at(x, z)` devolve a altura do chão.
 - Terreno, paredes invisíveis no mar/rio e o mar estão em `scripts/world_map.gd`. Texturas realistas: preencha `tex_grass`, `tex_path`, `tex_sand`, `tex_stone` no shader.
 - Marcadores de NPC, áreas de respawn (3 regiões de mobs) e área pacífica estão em `scripts/map_data.gd`.
 - Objetos (prédios, pontes, árvores) ainda não existem: serão adicionados como GLB com coordenadas da planta.

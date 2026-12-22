@@ -13,7 +13,11 @@ uniform sampler2D tex_stone : source_color, repeat_enable, hint_default_white;
 uniform float map_size = 960.0;
 uniform float tile = 0.25;
 varying vec3 wpos;
-void vertex() { wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
+varying vec3 wnormal;
+void vertex() {
+	wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	wnormal = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
+}
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float vnoise(vec2 p) {
 	vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f);
@@ -34,7 +38,14 @@ void fragment() {
 	vec3 sand = vec3(cl) * vec3(1.75, 1.5, 1.05) * (0.9 + 0.2 * n);
 	vec3 stone = s * (0.85 + 0.3 * n);
 	float total = max(w.r + w.g + w.b + w.a, 0.001);
-	ALBEDO = (grass * w.r + path * w.g + sand * w.b + stone * w.a) / total;
+	vec3 ground = (grass * w.r + path * w.g + sand * w.b + stone * w.a) / total;
+	float slope = 1.0 - wnormal.y;
+	float rock_amount = smoothstep(0.16, 0.34, slope + n * 0.05);
+	vec3 rock = s * (0.75 + 0.35 * n);
+	float snow_amount = smoothstep(33.0, 37.0, wpos.y + n * 3.0) * (1.0 - smoothstep(0.3, 0.5, slope));
+	ground = mix(ground, rock, rock_amount);
+	ground = mix(ground, vec3(0.92, 0.94, 0.97), snow_amount);
+	ALBEDO = ground;
 	ROUGHNESS = 0.9;
 }
 """
@@ -53,31 +64,45 @@ void fragment() {
 
 var water_mask: Image
 var cells := 0
+var verts := 0
+var heights := PackedFloat32Array()
 
 
 func build() -> void:
 	water_mask = (load("res://assets/mapa/agua.png") as Texture2D).get_image()
 	cells = water_mask.get_width()
-	var verts := cells + 1
-	var heights := PackedFloat32Array()
-	heights.resize(verts * verts)
-	var noise := FastNoiseLite.new()
-	noise.seed = 7
-	noise.frequency = 0.012
-	var city := MapData.px_to_world(MapData.CITY_CENTER_PX)
-	for j in range(verts):
-		for i in range(verts):
-			var wx := (i - cells / 2) * MapData.WATER_CELL
-			var wz := (j - cells / 2) * MapData.WATER_CELL
-			var h := MapData.WATER_DEPTH
-			if not _all_water(i, j):
-				var d := Vector2(wx - city.x, wz - city.z).length()
-				h = clampf(noise.get_noise_2d(wx, wz) * 1.6 * smoothstep(140.0, 210.0, d), -0.8, 2.0)
-			heights[j * verts + i] = h
+	verts = cells + 1
+	_load_heights()
 	_build_mesh(heights, verts)
 	_build_collision(heights, verts)
 	_build_water_walls()
 	_build_sea()
+
+
+# altura.png (gerada por tools/gerar_relevo.py): 16 bits em R (alto) e G (baixo).
+func _load_heights() -> void:
+	var image := (load("res://assets/mapa/altura.png") as Texture2D).get_image()
+	heights.resize(verts * verts)
+	for j in range(verts):
+		for i in range(verts):
+			var c := image.get_pixel(i, j)
+			var encoded := int(round(c.r * 255.0)) * 256 + int(round(c.g * 255.0))
+			heights[j * verts + i] = MapData.ALT_MIN + float(encoded) / 65535.0 * MapData.ALT_RANGE
+
+
+# Altura do terreno em (x, z) do mundo, por interpolação bilinear da grade.
+func height_at(x: float, z: float) -> float:
+	var fx := clampf(x / MapData.WATER_CELL + cells / 2.0, 0.0, float(cells))
+	var fz := clampf(z / MapData.WATER_CELL + cells / 2.0, 0.0, float(cells))
+	var i := mini(int(fx), cells - 1)
+	var j := mini(int(fz), cells - 1)
+	var tx := fx - i
+	var tz := fz - j
+	var h00 := heights[j * verts + i]
+	var h10 := heights[j * verts + i + 1]
+	var h01 := heights[(j + 1) * verts + i]
+	var h11 := heights[(j + 1) * verts + i + 1]
+	return lerpf(lerpf(h00, h10, tx), lerpf(h01, h11, tx), tz)
 
 
 func _is_water(cx: int, cy: int) -> bool:

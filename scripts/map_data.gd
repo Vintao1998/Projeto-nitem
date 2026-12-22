@@ -6,6 +6,9 @@ const MAP_HALF_SIZE := 480.0
 const PLAN_PX := 1254.0
 const WATER_CELL := 4.0
 const WATER_DEPTH := -3.0
+# Faixa de altura codificada em assets/mapa/altura.png (ver tools/gerar_relevo.py).
+const ALT_MIN := -5.0
+const ALT_RANGE := 80.0
 
 const CITY_CENTER_PX := Vector2(627, 556)
 const PEACEFUL_CENTER_PX := Vector2(645, 555)

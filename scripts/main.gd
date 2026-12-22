@@ -14,6 +14,7 @@ const MAP_HALF_SIZE := MapData.MAP_HALF_SIZE
 const BOUNDARY_HEIGHT := 16.0
 const BOUNDARY_THICKNESS := 2.0
 var blacksmith: Node3D
+var terrain: Node3D
 
 
 func _ready() -> void:
@@ -23,7 +24,8 @@ func _ready() -> void:
 	_create_map_boundaries()
 	_create_npc_markers()
 	_spawn_region_enemies()
-	player.global_position = MapData.px_to_world(MapData.PEACEFUL_CENTER_PX) + Vector3(0, 1.0, 0)
+	var start := MapData.px_to_world(MapData.PEACEFUL_CENTER_PX)
+	player.global_position = Vector3(start.x, terrain.height_at(start.x, start.z) + 1.0, start.z)
 	player.set("respawn_position", player.global_position)
 	hud.setup(self, player)
 
@@ -46,7 +48,7 @@ func _process(_delta: float) -> void:
 
 
 func _create_terrain() -> void:
-	var terrain := WorldMap.new()
+	terrain = WorldMap.new()
 	terrain.name = "Terreno"
 	$World.add_child(terrain)
 	terrain.build()
@@ -114,8 +116,14 @@ func _spawn_region_enemies() -> void:
 				enemy_level = level_range.y
 			var angle := rng.randf() * TAU
 			var radius := sqrt(rng.randf_range(0.05, 0.7))
-			var spawn_position := center + Vector3(cos(angle) * MapData.AREA_RADIUS.x * radius, 3.0, sin(angle) * MapData.AREA_RADIUS.y * radius)
+			var spawn_position := _spawn_point(center, cos(angle) * MapData.AREA_RADIUS.x * radius, sin(angle) * MapData.AREA_RADIUS.y * radius)
 			_spawn_mob(region_index, mob_name, rank, enemy_level, spawn_position)
+
+
+func _spawn_point(center: Vector3, offset_x: float, offset_z: float) -> Vector3:
+	var x := center.x + offset_x
+	var z := center.z + offset_z
+	return Vector3(x, terrain.height_at(x, z) + 3.0, z)
 
 
 func _spawn_mob(region_index: int, mob_name: String, rank: String, enemy_level: int, spawn_position: Vector3) -> void:

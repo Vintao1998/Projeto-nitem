@@ -5,7 +5,8 @@ signal map_requested
 const GameData = preload("res://scripts/game_data.gd")
 const MapData = preload("res://scripts/map_data.gd")
 const MAP_HALF_SIZE := MapData.MAP_HALF_SIZE
-const MINIMAP_RADIUS := 20.0
+const MINIMAP_RADIUS := 50.0
+const MAP_TEXTURE: Texture2D = preload("res://assets/mapa/minimapa.png")
 
 var player: Node3D
 var map_world: Node
@@ -81,7 +82,8 @@ func _draw() -> void:
 	if not is_instance_valid(player):
 		return
 	var map_rect := Rect2(Vector2.ZERO, size)
-	draw_rect(map_rect, Color(0.04, 0.08, 0.08, 0.92), true)
+	draw_rect(map_rect, Color(0.13, 0.36, 0.62), true)
+	_draw_terrain(map_rect)
 	for i in range(MapData.AREA_PX.size()):
 		var area_pos := MapData.area_center(i)
 		if _is_visible(area_pos):
@@ -117,6 +119,17 @@ func _draw() -> void:
 		draw_arc(size * 0.5, radius, 0.0, TAU, 64, Color(0.86, 0.9, 0.82, 0.95), 2.0, true)
 
 
+func _draw_terrain(map_rect: Rect2) -> void:
+	var texture_size := MAP_TEXTURE.get_size()
+	if full_map:
+		draw_texture_rect(MAP_TEXTURE, map_rect, false)
+		return
+	var texels_per_meter := texture_size.x / (MAP_HALF_SIZE * 2.0)
+	var center := (Vector2(player.global_position.x, player.global_position.z) + Vector2(MAP_HALF_SIZE, MAP_HALF_SIZE)) * texels_per_meter
+	var half_extent := MINIMAP_RADIUS * texels_per_meter
+	draw_texture_rect_region(MAP_TEXTURE, map_rect, Rect2(center - Vector2(half_extent, half_extent), Vector2(half_extent, half_extent) * 2.0))
+
+
 func _draw_world_rect(center: Vector3, dimensions: Vector2, angle: float, color: Color) -> void:
 	var points := PackedVector2Array()
 	for corner in [
@@ -139,8 +152,8 @@ func _is_visible(world_position: Vector3) -> bool:
 func _map_position(world_position: Vector3) -> Vector2:
 	if full_map:
 		var normalized_x := (world_position.x + MAP_HALF_SIZE) / (MAP_HALF_SIZE * 2.0)
-		var normalized_z := (MAP_HALF_SIZE - world_position.z) / (MAP_HALF_SIZE * 2.0)
+		var normalized_z := (world_position.z + MAP_HALF_SIZE) / (MAP_HALF_SIZE * 2.0)
 		return Vector2(normalized_x * size.x, normalized_z * size.y)
 	var normalized_x := (world_position.x - player.global_position.x + MINIMAP_RADIUS) / (MINIMAP_RADIUS * 2.0)
-	var normalized_z := (player.global_position.z + MINIMAP_RADIUS - world_position.z) / (MINIMAP_RADIUS * 2.0)
+	var normalized_z := (world_position.z - player.global_position.z + MINIMAP_RADIUS) / (MINIMAP_RADIUS * 2.0)
 	return Vector2(normalized_x * size.x, normalized_z * size.y)

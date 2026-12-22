@@ -972,7 +972,7 @@ func _render_quests() -> void:
 
 
 func _render_map() -> void:
-	modal_content.add_child(_label("Mundo · 720 × 720 · sua posição", 16))
+	modal_content.add_child(_label("Mundo · 960 × 960 · sua posição", 16))
 	var map_view = MinimapScript.new()
 	map_view.full_map = true
 	map_view.player = player
