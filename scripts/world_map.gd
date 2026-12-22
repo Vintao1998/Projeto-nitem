@@ -11,7 +11,7 @@ uniform sampler2D tex_path : source_color, repeat_enable, hint_default_white;
 uniform sampler2D tex_sand : source_color, repeat_enable, hint_default_white;
 uniform sampler2D tex_stone : source_color, repeat_enable, hint_default_white;
 uniform float map_size = 960.0;
-uniform float tile = 0.2;
+uniform float tile = 0.25;
 varying vec3 wpos;
 void vertex() { wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -24,10 +24,15 @@ void fragment() {
 	vec4 w = texture(splat, uv);
 	float n = vnoise(wpos.xz * 0.35) * 0.6 + vnoise(wpos.xz * 1.7) * 0.4;
 	vec2 t = wpos.xz * tile;
-	vec3 grass = vec3(0.20, 0.40, 0.14) * (0.75 + 0.5 * n) * texture(tex_grass, t).rgb;
-	vec3 path = vec3(0.50, 0.36, 0.20) * (0.8 + 0.4 * n) * texture(tex_path, t).rgb;
-	vec3 sand = vec3(0.85, 0.76, 0.52) * (0.9 + 0.2 * n) * texture(tex_sand, t).rgb;
-	vec3 stone = vec3(0.55, 0.55, 0.54) * (0.8 + 0.4 * n) * texture(tex_stone, t).rgb;
+	vec2 t2 = wpos.xz * tile * 0.23 + 0.37;
+	vec3 g = texture(tex_grass, t).rgb * texture(tex_grass, t2).rgb * 1.9;
+	vec3 c = texture(tex_path, t).rgb * texture(tex_path, t2).rgb * 1.9;
+	vec3 s = texture(tex_stone, t).rgb * texture(tex_stone, t2).rgb * 1.9;
+	float cl = dot(c, vec3(0.33));
+	vec3 grass = g * (0.8 + 0.4 * n);
+	vec3 path = vec3(cl) * vec3(1.45, 1.0, 0.65) * (0.8 + 0.4 * n);
+	vec3 sand = vec3(cl) * vec3(1.75, 1.5, 1.05) * (0.9 + 0.2 * n);
+	vec3 stone = s * (0.85 + 0.3 * n);
 	float total = max(w.r + w.g + w.b + w.a, 0.001);
 	ALBEDO = (grass * w.r + path * w.g + sand * w.b + stone * w.a) / total;
 	ROUGHNESS = 0.9;
@@ -121,6 +126,9 @@ func _build_mesh(heights: PackedFloat32Array, verts: int) -> void:
 	var material := ShaderMaterial.new()
 	material.shader = shader
 	material.set_shader_parameter("splat", load("res://assets/mapa/splat.png"))
+	material.set_shader_parameter("tex_grass", load("res://assets/mapa/texturas/grama.jpg"))
+	material.set_shader_parameter("tex_path", load("res://assets/mapa/texturas/cascalho.jpg"))
+	material.set_shader_parameter("tex_stone", load("res://assets/mapa/texturas/pedra.jpg"))
 	mesh.surface_set_material(0, material)
 	var instance := MeshInstance3D.new()
 	instance.name = "TerrenoMesh"

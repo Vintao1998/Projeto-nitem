@@ -1,0 +1,2 @@
+Texturas de ambientCG (https://ambientcg.com), licença CC0 1.0:
+grama.jpg = Grass004, cascalho.jpg = Gravel011, pedra.jpg = PavingStones054.

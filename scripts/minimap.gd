@@ -5,7 +5,6 @@ signal map_requested
 const GameData = preload("res://scripts/game_data.gd")
 const MapData = preload("res://scripts/map_data.gd")
 const MAP_HALF_SIZE := MapData.MAP_HALF_SIZE
-const PLAN_TEXTURE: Texture2D = preload("res://assets/mapa/mapa_central_referencia.png")
 const MINIMAP_RADIUS := 20.0
 
 var player: Node3D
@@ -83,18 +82,14 @@ func _draw() -> void:
 		return
 	var map_rect := Rect2(Vector2.ZERO, size)
 	draw_rect(map_rect, Color(0.04, 0.08, 0.08, 0.92), true)
-	var plan: Texture2D = PLAN_TEXTURE
-	var px := MapData.PLAN_PX / MapData.MAP_SIZE
-	if full_map:
-		draw_texture_rect(plan, map_rect, false)
-	else:
-		var span := MINIMAP_RADIUS * 2.0 * px
-		var center := MapData.world_to_plan(player.global_position)
-		draw_texture_rect_region(plan, map_rect, Rect2(center - Vector2(span, span) * 0.5, Vector2(span, span)))
 	for i in range(MapData.AREA_PX.size()):
 		var area_pos := MapData.area_center(i)
 		if _is_visible(area_pos):
 			draw_circle(_map_position(area_pos), 3.2, Color(0.95, 0.3, 0.24))
+	for npc_px in MapData.NPC_PX:
+		var npc_pos := MapData.px_to_world(npc_px)
+		if _is_visible(npc_pos):
+			draw_circle(_map_position(npc_pos), 2.6, Color(0.9, 0.8, 0.45))
 	for smith in get_tree().get_nodes_in_group("blacksmith"):
 		if is_instance_valid(smith) and _is_visible(smith.global_position):
 			draw_circle(_map_position(smith.global_position), 3.2, Color(1.0, 0.82, 0.28))

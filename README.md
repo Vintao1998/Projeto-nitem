@@ -62,6 +62,8 @@ A Espada de Madeira +0 é a arma inicial de Guerreiro, Ninja e Bruxo (Shura) e o
 
 Ilha de 960x960 m baseada na planta `assets/mapa/mapa_central_referencia.png` (1254x1254 px).
 
+- A planta é só referência de layout; o jogo e o minimapa não a usam como imagem.
+- Texturas CC0 (ambientCG) em `assets/mapa/texturas/`.
 - Conversão planta → mundo: `x = (px/1254 - 0.5) * 960`, `z = (py/1254 - 0.5) * 960` (norte = -z). Helper: `MapData.px_to_world()` em `scripts/map_data.gd`.
 - `assets/mapa/agua.png`: máscara de água/área bloqueada (célula = 4 m). `assets/mapa/splat.png`: mistura de grama/caminho/areia/pedra. Ambos são gerados por `tools/gerar_mapa.py` (precisa de numpy, scipy e pillow).
 - Terreno, paredes invisíveis no mar/rio e o mar estão em `scripts/world_map.gd`. Texturas realistas: preencha `tex_grass`, `tex_path`, `tex_sand`, `tex_stone` no shader.
