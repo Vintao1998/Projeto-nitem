@@ -34,15 +34,17 @@ void fragment() {
 	vec3 s = texture(tex_stone, t).rgb * texture(tex_stone, t2).rgb * 1.9;
 	float cl = dot(c, vec3(0.33));
 	vec3 grass = g * (0.8 + 0.4 * n);
-	vec3 path = vec3(cl) * vec3(1.45, 1.0, 0.65) * (0.8 + 0.4 * n);
+	vec3 path = vec3(0.82, 0.79, 0.72) * clamp(pow(cl / 0.45, 1.3), 0.7, 1.15) * (0.94 + 0.12 * n);
 	vec3 sand = vec3(cl) * vec3(1.75, 1.5, 1.05) * (0.9 + 0.2 * n);
-	vec3 stone = s * (0.85 + 0.3 * n);
+	vec3 stone = vec3(0.86, 0.83, 0.78) * clamp(pow(dot(s, vec3(0.33)) / 0.45, 1.3), 0.7, 1.15) * (0.94 + 0.12 * n);
 	float total = max(w.r + w.g + w.b + w.a, 0.001);
 	vec3 ground = (grass * w.r + path * w.g + sand * w.b + stone * w.a) / total;
 	float slope = 1.0 - wnormal.y;
-	float rock_amount = smoothstep(0.16, 0.34, slope + n * 0.05);
-	vec3 rock = s * (0.75 + 0.35 * n);
-	float snow_amount = smoothstep(33.0, 37.0, wpos.y + n * 3.0) * (1.0 - smoothstep(0.3, 0.5, slope));
+	float rock_amount = smoothstep(0.14, 0.3, slope + n * 0.05);
+	vec2 cliff_uv = vec2(wpos.x + wpos.z, wpos.y) * tile;
+	vec3 rock_side = texture(tex_stone, cliff_uv).rgb * texture(tex_stone, cliff_uv * 0.23 + 0.11).rgb * 1.9;
+	vec3 rock = mix(s, rock_side, smoothstep(0.3, 0.55, slope)) * vec3(0.62, 0.6, 0.58) * (0.8 + 0.4 * n);
+	float snow_amount = smoothstep(46.0, 50.0, wpos.y + n * 3.0) * (1.0 - smoothstep(0.3, 0.5, slope));
 	ground = mix(ground, rock, rock_amount);
 	ground = mix(ground, vec3(0.92, 0.94, 0.97), snow_amount);
 	ALBEDO = ground;
@@ -56,7 +58,7 @@ render_mode blend_mix, cull_disabled, specular_schlick_ggx;
 void fragment() {
 	float wave = sin(TIME * 0.8 + VERTEX.x * 0.05) * 0.5 + 0.5;
 	ALBEDO = mix(vec3(0.05, 0.28, 0.5), vec3(0.1, 0.42, 0.62), wave * 0.4);
-	ALPHA = 0.82;
+	ALPHA = 1.0;
 	ROUGHNESS = 0.1;
 	METALLIC = 0.2;
 }

@@ -15,7 +15,7 @@ editor Godot 4.8 e execute a cena principal.
 - A prévia usa o modelo provisório do jogo e mostra a arma atual, inclusive suas mudanças de refino. Os demais espaços de equipamento são apenas marcadores para sistemas futuros.
 - As coordenadas X/Z atuais aparecem abaixo do minimapa.
 - HUD com HP e MP; a barra de stamina foi removida da interface.
-- Minimapa circular clicável com o terreno (relevo sombreado, água, trilhas e montanhas) numa área de 100 × 100 m ao redor do jogador; o norte fica no topo. O mapa completo mostra a ilha inteira e sua posição.
+- Minimapa circular clicável com o terreno (relevo sombreado, praia, água, trilhas e montanhas) numa área de 100 × 100 m ao redor do jogador; o norte fica no topo. O mapa completo mostra a ilha inteira e sua posição.
 - Velocidades de movimento e ataque têm bônus base de 50% e limite de 250%; Defesa também aumenta a velocidade de movimento.
 - Barra de HP do inimigo aparece sobre o alvo atacado.
 - O botão superior **MENU** abre personagem/inventário, bônus, habilidades, missões e mapa. A escolha provisória de classe, arma e doutrina está em habilidades.
@@ -33,7 +33,7 @@ editor Godot 4.8 e execute a cena principal.
 - Moedas e itens de mobs caem no chão e são coletados ao tocar/clicar neles de perto.
 - Refino +0 a +10 com probabilidades do GDD, proteção contra destruição e
   brilho visual a partir de +5.
-- Mapa 1 – Central de 960 × 960 m com relevo (colinas e montanhas de até ~40 m), praça central plana, trilhas, rio em anel e mar bloqueados (ver seção abaixo).
+- Mapa 1 – Central: ilha de 960 × 960 m com praia, relevo, montanhas que bloqueiam a passagem, trilhas de cascalho claro, rio em anel e mar bloqueados (ver seção abaixo).
 - Progressão de nível com três vezes mais XP necessária do que a configuração anterior.
 
 ## Atributos e bônus
@@ -59,14 +59,13 @@ A Espada de Madeira +0 é a arma inicial de Guerreiro, Ninja e Bruxo (Shura) e o
 
 ## Mapa 1 – Central
 
-Ilha de 960x960 m baseada na planta `assets/mapa/mapa_central_referencia.png` (1254x1254 px).
+Ilha de 960x960 m com praia em todo o litoral, rio em anel em volta da cidade e montanhas intransponíveis fora dos corredores de passagem.
 
-- A planta é só referência de layout; o jogo e o minimapa não a usam como imagem.
-- Texturas CC0 (ambientCG) em `assets/mapa/texturas/`.
+- Layout base: planta `assets/mapa/mapa_central_referencia.png` (1254x1254 px). Ela é só referência; o jogo e o minimapa não a usam como imagem.
+- **Tudo é gerado por `tools/gerar_relevo.py`** (precisa de numpy, scipy e pillow). Entradas: `tools/agua_planta.png` e `tools/splat_planta.png` (planta convertida; a pasta `tools/` tem `.gdignore`). Saídas em `assets/mapa/`: `agua.png` (máscara de água/bloqueio, célula = 4 m), `splat.png` (mistura de texturas), `altura.png` (relevo 241x241, 16 bits em R/G) e `minimapa.png` (1024x1024, norte no topo).
+- Passagens: cidade plana, 3 áreas de mobs (planas), litoral e estradas em anel/cruz (lista `ROADS` no script). O resto do terreno é montanha com paredões acima de 45°, que o personagem não sobe (~80% da terra é caminhável, o restante é bloqueio). O script confere se as áreas de mobs são alcançáveis a partir da praça.
+- Para mudar bloqueios ou trilhas: edite `ROADS` e as larguras de corredor no script, rode `python tools/gerar_relevo.py` e reabra o projeto no Godot.
+- Texturas CC0 (ambientCG) em `assets/mapa/texturas/`. Trilhas e praça usam cascalho claro; encostas viram rocha e picos acima de ~46 m têm neve (shader em `scripts/world_map.gd`). `height_at(x, z)` devolve a altura do chão.
 - Conversão planta → mundo: `x = (px/1254 - 0.5) * 960`, `z = (py/1254 - 0.5) * 960` (norte = -z). Helper: `MapData.px_to_world()` em `scripts/map_data.gd`.
-- `assets/mapa/agua.png`: máscara de água/área bloqueada (célula = 4 m). `assets/mapa/splat.png`: mistura de grama/caminho/areia/pedra. Ambos são gerados por `tools/gerar_mapa.py` (precisa de numpy, scipy e pillow).
-- `assets/mapa/altura.png`: relevo (grade 241×241, 16 bits em R/G) e `assets/mapa/minimapa.png`: minimapa 1024×1024 sombreado. Ambos são gerados por `tools/gerar_relevo.py` (depende de `agua.png` e `splat.png`; precisa de numpy, scipy e pillow). Maciços montanhosos ficam nos cantos externos; a praça, as áreas de respawn e as trilhas ficam planas. O declive é limitado a ~40°.
-- O terreno usa rocha em encostas íngremes e neve acima de ~35 m (shader em `scripts/world_map.gd`); `height_at(x, z)` devolve a altura do chão.
-- Terreno, paredes invisíveis no mar/rio e o mar estão em `scripts/world_map.gd`. Texturas realistas: preencha `tex_grass`, `tex_path`, `tex_sand`, `tex_stone` no shader.
-- Marcadores de NPC, áreas de respawn (3 regiões de mobs) e área pacífica estão em `scripts/map_data.gd`.
+- Terreno, paredes invisíveis na água e o mar estão em `scripts/world_map.gd`. Marcadores de NPC, áreas de respawn e área pacífica estão em `scripts/map_data.gd`.
 - Objetos (prédios, pontes, árvores) ainda não existem: serão adicionados como GLB com coordenadas da planta.
