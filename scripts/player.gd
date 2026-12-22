@@ -359,15 +359,19 @@ func _update_body_visual() -> void:
 	var is_warrior := current_class == "Guerreiro"
 	var is_ninja := current_class == "Ninja"
 	var is_warlock := current_class == "Bruxo"
+	var is_mage := current_class == "Mago"
 	$Model.visible = is_warrior
 	$NinjaModel.visible = is_ninja
 	$BruxoModel.visible = is_warlock
-	$Body.visible = not (is_warrior or is_ninja or is_warlock)
+	$MagoModel.visible = is_mage
+	$Body.visible = not (is_warrior or is_ninja or is_warlock or is_mage)
 	animator.reset()
 	if is_ninja:
 		animator.setup($NinjaModel, CharacterAnimator.NINJA)
 	elif is_warlock:
 		animator.setup($BruxoModel, CharacterAnimator.BRUXO)
+	elif is_mage:
+		animator.setup($MagoModel, CharacterAnimator.MAGO)
 	else:
 		animator.animation_player = null
 

@@ -23,6 +23,16 @@ const BRUXO := {
 	"attack_length": 1.8,
 	"loops": ["Walking", "Running", "Shura_parado"],
 }
+const MAGO := {
+	"idle": "Mago_parado_com_leque",
+	"idle_static": false,
+	"walk": "Walking",
+	"run": "Running",
+	"attack": "mago_ataque_",
+	"attack_bow": "",
+	"attack_length": 1.5,
+	"loops": ["Walking", "Running", "Mago_parado_com_leque"],
+}
 const RUN_SPEED_THRESHOLD := 4.0
 const BLEND_TIME := 0.12
 
